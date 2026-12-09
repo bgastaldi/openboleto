@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * OpenBoleto - Geração de boletos bancários em PHP
  *
@@ -44,265 +46,231 @@ abstract class BoletoAbstract
      * Moedas disponíveis
      */
     const MOEDA_REAL = 9;
-
-    /**
+/**
      * @var array Nome espécie das moedas
      */
     protected static $especie = array(
         self::MOEDA_REAL => 'REAL'
     );
-
-    /**
+/**
      * Código do banco
      * @var string
      */
     protected $codigoBanco;
-
-    /**
+/**
      * Moeda
      * @var int
      */
     protected $moeda = self::MOEDA_REAL;
-
-    /**
+/**
      * Valor total do boleto
      * @var float
      */
     protected $valor;
-
-    /**
+/**
+     * Imprime valor?
+     * @var bool
+     */
+    protected $imprimeValor = true;
+/**
      * Valor para pagamento mínimo em boletos de contra apresentação
      * @var float
      */
     protected $pagamentoMinimo;
-
-    /**
+/**
      * Valor de descontos e abatimentos
      * @var float
      */
     protected $descontosAbatimentos;
-
-    /**
+/**
      * Valor para outras deduções
      * @var float
      */
     protected $outrasDeducoes;
-
-    /**
+/**
      * Valor para mora e multa
      * @var float
      */
     protected $moraMulta;
-
-    /**
+/**
      * Valor para outros acréscimos
      * @var float
      */
     protected $outrosAcrescimos;
-
-    /**
+/**
      * Valor cobrado
-     * @var
+     * @var float
      */
     protected $valorCobrado;
-
-    /**
+/**
      * Campo valor do boleto
-     * @var
+     * @var float
      */
     protected $valorUnitario;
-
-    /**
+/**
      * Campo quantidade
-     * @var
+     * @var int
      */
     protected $quantidade;
-
-    /**
+/**
      * Data do documento
      * @var \DateTime
      */
     protected $dataDocumento;
-
-    /**
+/**
      * Data de emissão
      * @var \DateTime
      */
     protected $dataProcessamento;
-
-    /**
+/**
      * Data de vencimento
      * @var \DateTime
      */
     protected $dataVencimento;
-
-    /**
+/**
      * Define se o boleto é para contra-apresentação
      * @var bool
      */
     protected $contraApresentacao = false;
-
-    /**
+/**
      * Campo de aceite
      * @var string
      */
     protected $aceite = 'N';
-
-    /**
+/**
      * Espécie do documento, geralmente DM (Duplicata Mercantil)
      * @var string
      */
     protected $especieDoc;
-
-    /**
+/**
      * Número do documento
      * @var int
      */
     protected $numeroDocumento;
-
-    /**
+/**
      * Número da parcelas
-     * @var int
+     * @var string
      */
     protected $numParcelas;
-
-    /**
+/**
      * Define o número sequencial definido pelo cliente para compor o Nosso Número
      *
      * @var int
      */
     protected $sequencial;
-
-    /**
+/**
      * Campo de uso do banco no boleto
      * @var string
      */
     protected $usoBanco;
-
-    /**
+/**
      * Agência
      * @var int
      */
     protected $agencia;
-
-    /**
+/**
      * Dígito da agência
      * @var string|int
      */
     protected $agenciaDv;
-
-    /**
+/**
      * Conta
-     * @var int
+     * @var int|string
      */
     protected $conta;
-
-    /**
+/**
      * Dígito da conta
      * @var int
      */
     protected $contaDv;
-
-    /**
+/**
      * Modalidade de cobrança do cliente, geralmente Cobrança Simples ou Registrada
-     * @var int
+     * @var string
      */
     protected $carteira;
-
-    /**
+/**
      * Define as carteiras disponíveis para cada banco
      * @var array
      */
     protected $carteiras = array();
-
-    /**
+/**
      * Define as carteiras disponíveis para cada banco
      * @var array
      */
     protected $carteirasNomes = array();
-
-    /**
+/**
      * Entidade cedente (quem emite o boleto)
-     * @var Agente
+     * @var \OpenBoleto\Agente
      */
     protected $cedente;
-    
-    /**
+/**
      * Entidade sacada (de quem se cobra o boleto)
-     * @var Agente
+     * @var \OpenBoleto\Agente
      */
     protected $sacado;
-
-    /**
+/**
      * Entidade sacador avalista
-     * @var Agente
+     * @var \OpenBoleto\Agente
      */
     protected $sacadorAvalista;
-
-    /**
+/**
      * Array com as linhas do demonstrativo (descrição do pagamento)
      * @var array
      */
     protected $descricaoDemonstrativo;
-
-    /**
+/**
      * Linha de local de pagamento
      * @var string
      */
     protected $localPagamento = 'Pagável em qualquer agência bancária até o vencimento.';
-
-    /**
+/**
      * Array com as linhas de instruções
      * @var array
      */
     protected $instrucoes = array('Pagar até a data do vencimento.');
-
-    /**
+/**
      * Nome do arquivo de template a ser usado
      * @var string
      */
     protected $layout = 'default.phtml';
-
-    /**
+/**
      * Pasta de localização de resources (imagens, css e views)
      * @var string
      */
     protected $resourcePath;
-
-    /**
+/**
      * Localização do logotipo da empresa
      * @var string
      */
     protected $logoPath;
-
-    /**
+/**
      * Localização do logotipo do banco, referente ao diretório de imagens
      * @var string
      */
     protected $logoBanco;
-    
-    /**
-    * Array que sera exportada pelo metodo getData
-    * @var array
-    */
-    protected $data;
-
-    /**
-     * Imprime ou não as instruções de impressão
+/**
+     * Array que sera exportada pelo metodo getData
      * @var array
      */
+    protected $data;
+/**
+     * Imprime ou não as instruções de impressão
+     * @var bool
+     */
     protected $imprimeInstrucoesImpressao = true;
-    
-    
-    /**
+/**
+     * QrCode do boleto
+     * @var string|null
+     */
+    protected $qrCode = null;
+/**
      * Construtor
      *
      * @param array $params Parâmetros iniciais para construção do objeto
      */
-    public function  __construct($params = array())
+    public function __construct($params = array())
     {
-        foreach ($params as $param => $value)
-        {
+        foreach ($params as $param => $value) {
             if (method_exists($this, 'set' . $param)) {
                 $this->{'set' . $param}($value);
             }
@@ -325,7 +293,7 @@ abstract class BoletoAbstract
 
         // Marca a pasta de resources padrão, caso não seja especificado
         if (!$this->getResourcePath()) {
-            $this->setResourcePath(__DIR__ . '/../../resources');
+            $this->setResourcePath(__DIR__ . '/../resources');
         }
     }
 
@@ -360,7 +328,6 @@ abstract class BoletoAbstract
     public function setAgenciaDv($agenciaDv)
     {
         $this->agenciaDv = $agenciaDv;
-
         return $this;
     }
 
@@ -377,7 +344,7 @@ abstract class BoletoAbstract
     /**
      * Define o código da carteira (Com ou sem registro)
      *
-     * @param string $carteira
+     * @param string|int $carteira
      * @return BoletoAbstract
      * @throws Exception
      */
@@ -387,7 +354,7 @@ abstract class BoletoAbstract
             throw new Exception("Carteira não disponível!");
         }
 
-        $this->carteira = $carteira;
+        $this->carteira = (string) $carteira;
         return $this;
     }
 
@@ -609,17 +576,17 @@ abstract class BoletoAbstract
         $this->numeroDocumento = $numeroDocumento;
         return $this;
     }
-    
+
     /**
      * Define o Número da parcela
      *
-     * @param int $numParcelas
+     * @param int|string $numParcelas
      * @return BoletoAbstract
      */
     public function setNumParcelas($numParcelas)
     {
         //echo $numParcelas;
-        $this->numParcelas = $numParcelas;
+        $this->numParcelas = (string) $numParcelas;
         return $this;
     }
 
@@ -944,7 +911,7 @@ abstract class BoletoAbstract
     /**
      * Define o campo quantidade do boleto
      *
-     * @param  $quantidade
+     * @param int $quantidade
      * @return BoletoAbstract
      */
     public function setQuantidade($quantidade)
@@ -956,7 +923,7 @@ abstract class BoletoAbstract
     /**
      * Retorna o campo quantidade do boleto
      *
-     * @return
+     * @return int
      */
     public function getQuantidade()
     {
@@ -966,7 +933,7 @@ abstract class BoletoAbstract
     /**
      * Define o campo valor cobrado do boleto
      *
-     * @param  $valorCobrado
+     * @param float $valorCobrado
      * @return BoletoAbstract
      */
     public function setValorCobrado($valorCobrado)
@@ -978,7 +945,7 @@ abstract class BoletoAbstract
     /**
      * Retorna o campo valor cobrado do boleto
      *
-     * @return
+     * @return float
      */
     public function getValorCobrado()
     {
@@ -988,7 +955,7 @@ abstract class BoletoAbstract
     /**
      * Define o campo "valor" do boleto
      *
-     * @param  $valorUnitario
+     * @param float $valorUnitario
      * @return BoletoAbstract
      */
     public function setValorUnitario($valorUnitario)
@@ -1000,7 +967,7 @@ abstract class BoletoAbstract
     /**
      * Retorna o campo "valor" do boleto
      *
-     * @return
+     * @return float
      */
     public function getValorUnitario()
     {
@@ -1074,7 +1041,7 @@ abstract class BoletoAbstract
     {
         return $this->resourcePath;
     }
-    
+
     /**
      * Define se imprime ou não as instruções de impressão
      *
@@ -1086,7 +1053,7 @@ abstract class BoletoAbstract
         $this->imprimeInstrucoesImpressao = $imprimeInstrucoesImpressao;
         return $this;
     }
-    
+
     /**
      * Retorna se imprime ou não as instruções de impressão
      *
@@ -1120,6 +1087,28 @@ abstract class BoletoAbstract
     }
 
     /**
+     * Define o QrCode do boleto
+     *
+     * @param string|null $qrCode
+     * @return BoletoAbstract
+     */
+    public function setQrCode($qrCode)
+    {
+        $this->qrCode = $qrCode;
+        return $this;
+    }
+
+    /**
+     * Retorna o QrCode do boleto
+     *
+     * @return string|null
+     */
+    public function getQrCode()
+    {
+        return $this->qrCode;
+    }
+
+    /**
      * Retorna o logotipo do banco em Base64, pronto para ser inserido na página
      *
      * @return string
@@ -1127,11 +1116,9 @@ abstract class BoletoAbstract
     public function getLogoBancoBase64()
     {
         static $logoData;
-
         $logoData or $logoData = 'data:image/' . pathinfo($this->getLogoBanco(), PATHINFO_EXTENSION) .
             ';base64,' . base64_encode(file_get_contents($this->getResourcePath() .
-            '/images/' . $this->getLogoBanco()));
-
+                '/images/' . $this->getLogoBanco()));
         return $logoData;
     }
 
@@ -1163,8 +1150,9 @@ abstract class BoletoAbstract
      * Mostra exception ao erroneamente tentar setar o nosso número
      *
      * @throws Exception
+     * @return never-return
      */
-    public final function setNossoNumero()
+    final public function setNossoNumero()
     {
         throw new Exception('Não é possível definir o nosso número diretamente. Utilize o método setSequencial.');
     }
@@ -1178,15 +1166,36 @@ abstract class BoletoAbstract
     public function getNossoNumero($incluirFormatacao = true)
     {
         $numero = $this->gerarNossoNumero();
-
-        // TODO: Fazer cache do nosso número para evitar múltiplas chamadas
+// TODO: Fazer cache do nosso número para evitar múltiplas chamadas
 
         // Remove a formatação, caso especificado
         if (!$incluirFormatacao) {
-            return str_replace(array('.', '/', ' ', '-'), '', $numero);
+            return (string) str_replace(array('.', '/', ' ', '-'), '', $numero);
         }
 
-        return $numero;
+        return (string) $numero;
+    }
+
+    /**
+     * Define se o layout deve imprimir o valor ou não
+     *
+     * @param bool $imprimeValor
+     * @return BoletoAbstract
+     */
+    final public function setImprimeValor($imprimeValor)
+    {
+        $this->imprimeValor = $imprimeValor;
+        return $this;
+    }
+
+    /**
+     * Retorna se imprime o valor ou não
+     *
+     * @return bool
+     */
+    public function getImprimeValor(): bool
+    {
+        return $this->imprimeValor;
     }
 
     /**
@@ -1194,16 +1203,14 @@ abstract class BoletoAbstract
      *
      * @return string
      */
-    protected abstract function gerarNossoNumero();
-
-    /**
+    abstract protected function gerarNossoNumero();
+/**
      * Método onde qualquer boleto deve extender para gerar o código da posição de 20 a 44
      *
      * @return string
      */
-    public abstract function getCampoLivre();
-
-    /**
+    abstract public function getCampoLivre();
+/**
      * Em alguns bancos, a visualização de alguns campos do boleto são diferentes.
      * Nestes casos, sobrescreva este método na classe do banco e retorne um array
      * contendo estes campos alterados
@@ -1237,8 +1244,8 @@ abstract class BoletoAbstract
     public function getOutput()
     {
         ob_start();
-
         $this->data = array(
+            'qr_code' => $this->getQrCode(),
             'linha_digitavel' => $this->getLinhaDigitavel(),
             'cedente' => $this->getCedente()->getNome(),
             'cedente_cpf_cnpj' => $this->getCedente()->getDocumento(),
@@ -1250,7 +1257,7 @@ abstract class BoletoAbstract
             'especie' => static::$especie[$this->getMoeda()],
             'quantidade' => $this->getQuantidade(),
             'data_vencimento' => $this->getContraApresentacao() ? 'Contra Apresenta&ccedil;&atilde;o' : $this->getDataVencimento()->format('d/m/Y'),
-            'data_processamento'  => $this->getDataProcessamento()->format('d/m/Y'),
+            'data_processamento' => $this->getDataProcessamento()->format('d/m/Y'),
             'data_documento' => $this->getDataDocumento()->format('d/m/Y'),
             'pagamento_minimo' => static::formataDinheiro($this->getPagamentoMinimo()),
             'valor_documento' => static::formataDinheiro($this->getValor()),
@@ -1271,7 +1278,7 @@ abstract class BoletoAbstract
             'instrucoes' => (array) $this->getInstrucoes() + array(null, null, null, null, null, null, null, null), // Max: 8 linhas
             'local_pagamento' => $this->getLocalPagamento(),
             'numero_documento' => $this->getNumeroDocumento(),
-            'agencia_codigo_cedente'=> $this->getAgenciaCodigoCedente(),
+            'agencia_codigo_cedente' => $this->getAgenciaCodigoCedente(),
             'nosso_numero' => $this->getNossoNumero(),
             'especie_doc' => $this->getEspecieDoc(),
             'aceite' => $this->getAceite(),
@@ -1280,16 +1287,12 @@ abstract class BoletoAbstract
             'codigo_barras' => $this->getImagemCodigoDeBarras(),
             'resource_path' => $this->getResourcePath(),
             'numero_febraban' => $this->getNumeroFebraban(),
-            'imprime_instrucoes_impressao' => $this->getImprimeInstrucoesImpressao()
+            'imprime_instrucoes_impressao' => $this->getImprimeInstrucoesImpressao(),
+            'imprime_valor' => $this->getImprimeValor()
         );
-        
-        
-        
-        $this->data = array_merge($this->data,$this->getViewVars());
-        
+        $this->data = array_merge($this->data, $this->getViewVars());
         extract($this->data);
-
-        // Ignore errors inside the template
+// Ignore errors inside the template
         if ($this->getLayout() != 'jasper.phtml') {
             @include $this->getResourcePath() . '/views/' . $this->getLayout();
         }
@@ -1331,7 +1334,7 @@ abstract class BoletoAbstract
      */
     public function getNumeroFebraban()
     {
-        return self::zeroFill($this->getCodigoBanco(), 3) . $this->getMoeda() . $this->getDigitoVerificador() . $this->getFatorVencimento() . $this->getValorZeroFill() . $this->getCampoLivre();
+        return (string) self::zeroFill($this->getCodigoBanco(), 3) . $this->getMoeda() . $this->getDigitoVerificador() . $this->getFatorVencimento() . $this->getValorZeroFill() . $this->getCampoLivre();
     }
 
     /**
@@ -1343,7 +1346,6 @@ abstract class BoletoAbstract
     {
         $codigoBanco = $this->getCodigoBanco();
         $digitoVerificador = static::modulo11($codigoBanco);
-
         return $codigoBanco . '-' . $digitoVerificador['digito'];
     }
 
@@ -1355,47 +1357,36 @@ abstract class BoletoAbstract
     public function getLinhaDigitavel()
     {
         $chave = $this->getCampoLivre();
-
-        // Break down febraban positions 20 to 44 into 3 blocks of 5, 10 and 10
+// Break down febraban positions 20 to 44 into 3 blocks of 5, 10 and 10
         // characters each.
         $blocks = array(
             '20-24' => substr($chave, 0, 5),
             '25-34' => substr($chave, 5, 10),
             '35-44' => substr($chave, 15, 10),
         );
-
-        // Concatenates bankCode + currencyCode + first block of 5 characters and
+// Concatenates bankCode + currencyCode + first block of 5 characters and
         // calculates its check digit for part1.
         $check_digit = static::modulo10($this->getCodigoBanco() . $this->getMoeda() . $blocks['20-24']);
-
-        // Shift in a dot on block 20-24 (5 characters) at its 2nd position.
+// Shift in a dot on block 20-24 (5 characters) at its 2nd position.
         $blocks['20-24'] = substr_replace($blocks['20-24'], '.', 1, 0);
-
-        // Concatenates bankCode + currencyCode + first block of 5 characters +
+// Concatenates bankCode + currencyCode + first block of 5 characters +
         // checkDigit.
-        $part1 = $this->getCodigoBanco(). $this->getMoeda() . $blocks['20-24'] . $check_digit;
-
-        // Calculates part2 check digit from 2nd block of 10 characters.
+        $part1 = $this->getCodigoBanco() . $this->getMoeda() . $blocks['20-24'] . $check_digit;
+// Calculates part2 check digit from 2nd block of 10 characters.
         $check_digit = static::modulo10($blocks['25-34']);
-
         $part2 = $blocks['25-34'] . $check_digit;
-        // Shift in a dot at its 6th position.
+// Shift in a dot at its 6th position.
         $part2 = substr_replace($part2, '.', 5, 0);
-
-        // Calculates part3 check digit from 3rd block of 10 characters.
+// Calculates part3 check digit from 3rd block of 10 characters.
         $check_digit = static::modulo10($blocks['35-44']);
-
-        // As part2, we do the same process again for part3.
+// As part2, we do the same process again for part3.
         $part3 = $blocks['35-44'] . $check_digit;
         $part3 = substr_replace($part3, '.', 5, 0);
-
-        // Check digit for the human readable number.
+// Check digit for the human readable number.
         $cd = $this->getDigitoVerificador();
-
-        // Put part4 together.
-        $part4  = $this->getFatorVencimento() . $this->getValorZeroFill();
-
-        // Now put everything together.
+// Put part4 together.
+        $part4 = $this->getFatorVencimento() . $this->getValorZeroFill();
+// Now put everything together.
         return "$part1 $part2 $part3 $cd $part4";
     }
 
@@ -1407,12 +1398,10 @@ abstract class BoletoAbstract
     public function getImagemCodigoDeBarras()
     {
         $codigo = $this->getNumeroFebraban();
-
         $barcodes = array('00110', '10001', '01001', '11000', '00101', '10100', '01100', '00011', '10010', '01010');
 
         for ($f1 = 9; $f1 >= 0; $f1--) {
             for ($f2 = 9; $f2 >= 0; $f2--) {
-
                 $f = ($f1 * 10) + $f2;
                 $texto = '';
 
@@ -1426,24 +1415,21 @@ abstract class BoletoAbstract
 
         // Guarda inicial
         $retorno = '<div class="barcode">' .
-        '<div class="black thin"></div>' .
-        '<div class="white thin"></div>' .
-        '<div class="black thin"></div>' .
-        '<div class="white thin"></div>';
-
+            '<div class="black thin"></div>' .
+            '<div class="white thin"></div>' .
+            '<div class="black thin"></div>' .
+            '<div class="white thin"></div>';
         if (strlen($codigo) % 2 != 0) {
             $codigo = "0" . $codigo;
         }
 
         // Draw dos dados
         while (strlen($codigo) > 0) {
-
-            $i = (int) round(self::caracteresEsquerda($codigo, 2));
+            $i = (int) round((float) self::caracteresEsquerda($codigo, 2));
             $codigo = self::caracteresDireita($codigo, strlen($codigo) - 2);
             $f = $barcodes[$i];
 
             for ($i = 1; $i < 11; $i += 2) {
-
                 if (substr($f, ($i - 1), 1) == "0") {
                     $f1 = 'thin';
                 } else {
@@ -1451,7 +1437,6 @@ abstract class BoletoAbstract
                 }
 
                 $retorno .= "<div class='black {$f1}'></div>";
-
                 if (substr($f, $i, 1) == "0") {
                     $f2 = 'thin';
                 } else {
@@ -1464,23 +1449,22 @@ abstract class BoletoAbstract
 
         // Final
         return $retorno . '<div class="black large"></div>' .
-        '<div class="white thin"></div>' .
-        '<div class="black thin"></div>' .
-        '</div>';
+            '<div class="white thin"></div>' .
+            '<div class="black thin"></div>' .
+            '</div>';
     }
-    
+
     /**
-    * Retorna os dados do boleto em um array para ser usado externamente
-    *
-    * @return array
-    */
+     * Retorna os dados do boleto em um array para ser usado externamente
+     *
+     * @return array
+     */
     public function getData()
     {
-        if(empty($this->data))
-        {
-            $this->getOutput();  
-        }  
-        return $this->data;               
+        if (empty($this->data)) {
+            $this->getOutput();
+        }
+        return $this->data;
     }
 
     /**
@@ -1490,23 +1474,30 @@ abstract class BoletoAbstract
      */
     protected function getValorZeroFill()
     {
-        return str_pad(number_format($this->getValor(), 2, '', ''), 10, '0', STR_PAD_LEFT);
+        return str_pad(number_format((float) $this->getValor(), 2, '', ''), 10, '0', STR_PAD_LEFT);
     }
 
     /**
-     * Retorna o número de dias de 07/10/1997 até a data de vencimento do boleto
+     * Retorna o número de dias de 07/10/1997 até a data de vencimento do boleto,
+     * caso a data de vencimento seja posterior a 21/02/2025 será usado 21/02/2025
      * Ou 0000 caso não tenha data de vencimento (contra-apresentação)
      *
      * @return string
      */
     protected function getFatorVencimento()
     {
-        if (!$this->getContraApresentacao()) {
-            $date = new DateTime('1997-10-07');
-            return $date->diff($this->getDataVencimento())->days;
-        } else {
+        if ($this->getContraApresentacao()) {
             return '0000';
         }
+
+        $dataVencimento = $this->getDataVencimento();
+        $date = new DateTime('2025-02-22');
+        if ($dataVencimento >= $date) {
+            return (string) $date->diff($dataVencimento)->days + '1000';
+        }
+
+        $date = new DateTime('1997-10-07');
+        return (string) $date->diff($dataVencimento)->days;
     }
 
     /**
@@ -1517,7 +1508,6 @@ abstract class BoletoAbstract
     protected function getDigitoVerificador()
     {
         $num = self::zeroFill($this->getCodigoBanco(), 4) . $this->getMoeda() . $this->getFatorVencimento() . $this->getValorZeroFill() . $this->getCampoLivre();
-
         $modulo = static::modulo11($num);
         if ($modulo['resto'] == 0 || $modulo['resto'] == 1 || $modulo['resto'] == 10) {
             $dv = 1;
@@ -1532,14 +1522,15 @@ abstract class BoletoAbstract
      * Helper para Zerofill (0 à esqueda).
      * O valor não deve ter mais caracteres do que o número de dígitos especificados
      *
-     * @param int $valor
+     * @param int|string $valor
      * @param int $digitos
      * @return string
      * @throws Exception
      */
     protected static function zeroFill($valor, $digitos)
     {
-        // TODO: Retirar isso daqui, e criar um método para validar os dados
+        $valor = (string) $valor;
+// TODO: Retirar isso daqui, e criar um método para validar os dados
         if (strlen($valor) > $digitos) {
             throw new Exception("O valor {$valor} possui mais de {$digitos} dígitos!");
         }
@@ -1556,7 +1547,7 @@ abstract class BoletoAbstract
      */
     protected static function formataDinheiro($valor, $mostrar_zero = false)
     {
-        return $valor ? number_format($valor, 2, ',', '.') : ($mostrar_zero ? '0,00' : '');
+        return $valor ? number_format((float) $valor, 2, ',', '.') : ($mostrar_zero ? '0,00' : '');
     }
 
     /**
@@ -1580,7 +1571,7 @@ abstract class BoletoAbstract
      */
     protected static function caracteresDireita($string, $num)
     {
-        return substr($string, strlen($string)-$num, $num);
+        return substr($string, strlen($string) - $num, $num);
     }
 
     /**
@@ -1597,56 +1588,56 @@ abstract class BoletoAbstract
 
         //  Separacao dos numeros.
         for ($i = strlen($num); $i > 0; $i--) {
-            //  Pega cada numero isoladamente.
-            $numeros[$i] = substr($num,$i-1,1);
-            //  Efetua multiplicacao do numero pelo (falor 10).
+//  Pega cada numero isoladamente.
+            $numeros[$i] = (int) substr($num, $i - 1, 1);
+//  Efetua multiplicacao do numero pelo (falor 10).
             $temp = $numeros[$i] * $fator;
-            $temp0=0;
-            foreach (preg_split('// ',$temp,-1,PREG_SPLIT_NO_EMPTY) as $v){ $temp0+=$v; }
-            $parcial10[$i] = $temp0; // $numeros[$i] * $fator;
+            $temp0 = 0;
+            foreach (preg_split('// ', (string) $temp, -1, PREG_SPLIT_NO_EMPTY) as $v) {
+                $temp0 += $v;
+            }
+            $parcial10[$i] = $temp0;
+// $numeros[$i] * $fator;
             //  Monta sequencia para soma dos digitos no (modulo 10).
             $numtotal10 += $parcial10[$i];
             if ($fator == 2) {
                 $fator = 1;
-            }
-            else {
-                // Intercala fator de multiplicacao (modulo 10).
+            } else {
+            // Intercala fator de multiplicacao (modulo 10).
                 $fator = 2;
             }
         }
 
-        $remainder  = $numtotal10 % 10;
+        $remainder = $numtotal10 % 10;
         $digito = 10 - $remainder;
-
-        // Make it zero if check digit is 10.
+// Make it zero if check digit is 10.
         $digito = ($digito == 10) ? 0 : $digito;
-
         return $digito;
     }
 
     /**
      * Calcula e retorna o dígito verificador usando o algoritmo Modulo 11
      *
-     * @param string $num
+     * @param non-empty-string $num
      * @param int $base
      * @see Documentação em http://www.febraban.org.br/Acervo1.asp?id_texto=195&id_pagina=173&palavra=
      * @return array Retorna um array com as chaves 'digito' e 'resto'
      */
-    protected static function modulo11($num, $base=9)
+    protected static function modulo11($num, $base = 9)
     {
         $fator = 2;
-
-        $soma  = 0;
+        $soma = 0;
+        $parcial = [];
         // Separacao dos numeros.
         for ($i = strlen($num); $i > 0; $i--) {
-            //  Pega cada numero isoladamente.
-            $numeros[$i] = substr($num,$i-1,1);
-            //  Efetua multiplicacao do numero pelo falor.
+//  Pega cada numero isoladamente.
+            $numeros[$i] = (int) substr($num, $i - 1, 1);
+//  Efetua multiplicacao do numero pelo falor.
             $parcial[$i] = $numeros[$i] * $fator;
-            //  Soma dos digitos.
+//  Soma dos digitos.
             $soma += $parcial[$i];
             if ($fator == $base) {
-                //  Restaura fator de multiplicacao para 2.
+            //  Restaura fator de multiplicacao para 2.
                 $fator = 1;
             }
             $fator++;
@@ -1654,9 +1645,9 @@ abstract class BoletoAbstract
         $result = array(
             'digito' => ($soma * 10) % 11,
             // Remainder.
-            'resto'  => $soma % 11,
+            'resto' => $soma % 11,
         );
-        if ($result['digito'] == 10){
+        if ($result['digito'] == 10) {
             $result['digito'] = 0;
         }
         return $result;
